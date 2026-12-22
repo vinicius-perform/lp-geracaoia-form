@@ -2,6 +2,33 @@ const DEFAULT_APPS_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbzffx6j8NuKDytc3HPjMT_unjSKSN7ILzaWX8OB3fJoq-pSy3AGQz1kmbZwBv6dBizSfQ/exec';
 
 const APPS_SCRIPT_URL = import.meta.env.VITE_APPS_SCRIPT_URL || DEFAULT_APPS_SCRIPT_URL;
+const TRACKING_STORAGE_KEY = 'gia_tracking_params';
+
+const TRACKED_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'utm_id',
+  'campaign_id',
+  'adset_id',
+  'ad_id',
+  'campanha',
+  'Campanha',
+  'meta_campanha',
+  'conjunto',
+  'Conjunto',
+  'meta_conjunto',
+  'anuncio',
+  'Anuncio',
+  'Anúncio',
+  'meta_anuncio',
+  'hsa_cam',
+  'hsa_grp',
+  'hsa_ad',
+  'fbclid',
+];
 
 function getCookie(name) {
   if (typeof document === 'undefined') return '';
@@ -9,10 +36,46 @@ function getCookie(name) {
   return match ? decodeURIComponent(match[1]) : '';
 }
 
-function getQueryParam(key) {
-  if (typeof window === 'undefined') return '';
+function readStoredTracking() {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.sessionStorage.getItem(TRACKING_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function captureTrackingParams() {
+  if (typeof window === 'undefined') return {};
   const params = new URLSearchParams(window.location.search);
-  return params.get(key) || '';
+  const stored = readStoredTracking();
+  let updated = false;
+
+  for (const key of TRACKED_KEYS) {
+    const val = params.get(key);
+    if (val) {
+      stored[key] = val;
+      updated = true;
+    }
+  }
+
+  if (updated) {
+    try {
+      window.sessionStorage.setItem(TRACKING_STORAGE_KEY, JSON.stringify(stored));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }
+
+  return stored;
+}
+
+function firstParam(tracking, keys) {
+  for (const key of keys) {
+    if (tracking[key]) return String(tracking[key]).trim();
+  }
+  return '';
 }
 
 function generateExternalId() {
@@ -32,11 +95,47 @@ export async function sendLeadToGeracaoIA({
   cargo,
   faturamentoAnual,
 }) {
-  const fbclid = getQueryParam('fbclid');
+  const tracking = captureTrackingParams();
+
+  const fbclid = tracking.fbclid || '';
   const fbcCookie = getCookie('_fbc');
   const fbc = fbcCookie || (fbclid ? `fb.1.${Date.now()}.${fbclid}` : '');
   const fbp = getCookie('_fbp');
   const externalId = generateExternalId();
+
+  const utmSource = tracking.utm_source || '';
+  const utmMedium = tracking.utm_medium || '';
+  const utmCampaign = tracking.utm_campaign || '';
+  const utmContent = tracking.utm_content || '';
+  const utmTerm = tracking.utm_term || '';
+
+  // Captura ID de Campanha, Conjunto e Anúncio suportando padrões Meta Ads e UTMs
+  const campaignId = firstParam(tracking, [
+    'campaign_id',
+    'campanha',
+    'Campanha',
+    'meta_campanha',
+    'hsa_cam',
+    'utm_id',
+    'utm_campaign',
+  ]);
+  const adsetId = firstParam(tracking, [
+    'adset_id',
+    'conjunto',
+    'Conjunto',
+    'meta_conjunto',
+    'hsa_grp',
+    'utm_medium',
+  ]);
+  const adId = firstParam(tracking, [
+    'ad_id',
+    'anuncio',
+    'Anuncio',
+    'Anúncio',
+    'meta_anuncio',
+    'hsa_ad',
+    'utm_content',
+  ]);
 
   const payload = {
     origem: 'geracao_ia',
@@ -48,19 +147,21 @@ export async function sendLeadToGeracaoIA({
     segmento,
     cargo,
     faturamento_anual: faturamentoAnual,
-    utm_source: getQueryParam('utm_source'),
-    utm_medium: getQueryParam('utm_medium'),
-    utm_campaign: getQueryParam('utm_campaign'),
-    utm_content: getQueryParam('utm_content'),
-    utm_term: getQueryParam('utm_term'),
-    fbclid,
+    utm_source: utmSource,
+    utm_medium: utmMedium,
+    utm_campaign: utmCampaign,
+    utm_content: utmContent,
+    utm_term: utmTerm,
+    campaign_id: campaignId,
+    adset_id: adsetId,
+    ad_id: adId,
     fbc,
+    fbclid,
     fbp,
     external_id: externalId,
     pagina_origem: typeof window !== 'undefined' ? window.location.href : '',
   };
 
-  // Se a URL do Web App ainda não foi configurada no .env, mantém o fluxo local funcionando
   if (!APPS_SCRIPT_URL) {
     return { ok: true, simulated: true, payload };
   }

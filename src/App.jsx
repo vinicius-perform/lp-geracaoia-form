@@ -1,14 +1,19 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { HeroSection } from './components/HeroSection';
 import { ContrastSection } from './components/ContrastSection';
 import { SpecialistsSection } from './components/SpecialistsSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { FaqSection } from './components/FaqSection';
+import { captureTrackingParams } from './services/leadService';
 
 export default function App() {
   const formRef = useRef(null);
   const nameInputRef = useRef(null);
   const [pulseForm, setPulseForm] = useState(false);
+
+  useEffect(() => {
+    captureTrackingParams();
+  }, []);
 
   const handleScrollToForm = () => {
     if (formRef.current) {
