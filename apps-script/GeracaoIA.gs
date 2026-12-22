@@ -261,6 +261,7 @@ function GIA_updateExistingRow(sheet, existingRow, incomingPlain, dataHora) {
 
   if (changed) {
     range.setValues([mergedRow]);
+    SpreadsheetApp.flush();
   }
 
   return changed;
@@ -326,6 +327,7 @@ function GIA_handlePost(data) {
     }
 
     sheet.appendRow(row);
+    SpreadsheetApp.flush();
 
     return ContentService
       .createTextOutput(JSON.stringify({
@@ -346,6 +348,89 @@ function GIA_handlePost(data) {
         error: err.toString()
       }))
       .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    try { lock.releaseLock(); } catch (eLock) {}
+  }
+}
+
+/**
+ * Utilitário opcional (executar manualmente no editor do Apps Script):
+ * Mescla e remove linhas duplicadas já existentes na aba "Geracao IA",
+ * mantendo 1 linha completa por lead (combinando por External ID, E-mail ou WhatsApp).
+ */
+function GIA_limparDuplicados() {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    var sheet = GIA_getSheet();
+    var lastRow = sheet.getLastRow();
+    if (lastRow <= 2) return;
+
+    var numRows = lastRow - 1;
+    var range = sheet.getRange(2, 1, numRows, GIA_HEADERS.length);
+    var rawValues = range.getValues();
+    var displayValues = range.getDisplayValues();
+
+    var keptRows = [];
+    var keptMeta = [];
+
+    for (var i = 0; i < numRows; i++) {
+      var raw = rawValues[i];
+      var disp = displayValues[i];
+      var phone = GIA_normalizePhone(disp[2]);
+      var email = GIA_normalizeEmail(disp[3]);
+      var extId = String(disp[15] || "").trim();
+
+      var matchIdx = -1;
+      for (var k = 0; k < keptMeta.length; k++) {
+        var meta = keptMeta[k];
+        if (
+          (extId && meta.extId && extId === meta.extId) ||
+          (email && meta.email && email === meta.email) ||
+          GIA_phonesMatch(phone, meta.phone)
+        ) {
+          matchIdx = k;
+          break;
+        }
+      }
+
+      if (matchIdx === -1) {
+        var initialRow = [raw[0]];
+        for (var c = 1; c < GIA_HEADERS.length; c++) {
+          initialRow.push(GIA_safeText(disp[c]));
+        }
+        keptRows.push(initialRow);
+        keptMeta.push({ extId: extId, email: email, phone: phone, disp: disp.slice() });
+      } else {
+        var targetDisp = keptMeta[matchIdx].disp;
+        var targetRow = keptRows[matchIdx];
+        for (var c1 = 1; c1 <= 7; c1++) {
+          var incomingVal = String(disp[c1] || "").trim();
+          if (incomingVal) {
+            targetDisp[c1] = incomingVal;
+            targetRow[c1] = GIA_safeText(incomingVal);
+          }
+        }
+        for (var c2 = 8; c2 < GIA_HEADERS.length; c2++) {
+          var existingTrack = String(targetDisp[c2] || "").trim();
+          var incomingTrack = String(disp[c2] || "").trim();
+          if (!existingTrack && incomingTrack) {
+            targetDisp[c2] = incomingTrack;
+            targetRow[c2] = GIA_safeText(incomingTrack);
+          }
+        }
+        if (!keptMeta[matchIdx].email && email) keptMeta[matchIdx].email = email;
+        if (!keptMeta[matchIdx].phone && phone) keptMeta[matchIdx].phone = phone;
+        if (!keptMeta[matchIdx].extId && extId) keptMeta[matchIdx].extId = extId;
+      }
+    }
+
+    if (keptRows.length < numRows) {
+      sheet.getRange(2, 1, keptRows.length, GIA_HEADERS.length).setValues(keptRows);
+      sheet.deleteRows(2 + keptRows.length, numRows - keptRows.length);
+      SpreadsheetApp.flush();
+    }
+    Logger.log("Linhas antes: " + numRows + " | Linhas após mesclagem: " + keptRows.length);
   } finally {
     try { lock.releaseLock(); } catch (eLock) {}
   }
