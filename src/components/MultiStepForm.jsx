@@ -277,7 +277,6 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
   const companyInputRef = useRef(null);
   const submittingRef = useRef(false);
   const leadIdRef = useRef(createLeadSessionId());
-  const step2SyncTimerRef = useRef(null);
   const latestFormStateRef = useRef({ formData, ddi, step });
   latestFormStateRef.current = { formData, ddi, step };
 
@@ -302,31 +301,6 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
     });
   };
 
-  // Sincroniza parcialmente os campos preenchidos na Etapa 2 na mesma linha (debounce 1s)
-  useEffect(() => {
-    if (step !== 2) return undefined;
-    const hasStep2Data = Boolean(
-      formData.empresa.trim() ||
-        formData.segmento ||
-        formData.cargo ||
-        formData.faturamentoAnual
-    );
-    if (!hasStep2Data) return undefined;
-
-    step2SyncTimerRef.current = setTimeout(() => {
-      syncLead(2).catch((err) => {
-        console.error('Erro ao sincronizar Etapa 2 para Geracao IA:', err);
-      });
-    }, 1000);
-
-    return () => {
-      if (step2SyncTimerRef.current) {
-        clearTimeout(step2SyncTimerRef.current);
-        step2SyncTimerRef.current = null;
-      }
-    };
-  }, [step, formData.empresa, formData.segmento, formData.cargo, formData.faturamentoAnual]);
-
   // Se o lead preencher campos na Etapa 2 e sair/fechar a aba antes de clicar em Concluir, completa a mesma linha
   useEffect(() => {
     if (step !== 2) return undefined;
@@ -336,10 +310,6 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
         latest.empresa.trim() || latest.segmento || latest.cargo || latest.faturamentoAnual
       );
       if (!hasStep2Data) return;
-      if (step2SyncTimerRef.current) {
-        clearTimeout(step2SyncTimerRef.current);
-        step2SyncTimerRef.current = null;
-      }
       syncLead(2).catch(() => {});
     };
     const handleVisibility = () => {
@@ -433,10 +403,6 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
-    }
-    if (step2SyncTimerRef.current) {
-      clearTimeout(step2SyncTimerRef.current);
-      step2SyncTimerRef.current = null;
     }
     setErrors({});
     submittingRef.current = true;
