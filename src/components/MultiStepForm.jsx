@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Loader2, Lock } from 'lucide-react';
-import { sendLeadToGeracaoIA } from '../services/leadService';
+import { createLeadSessionId, sendLeadToGeracaoIA } from '../services/leadService';
+import { trackMetaLead } from '../services/metaPixel';
 
 const DDI_OPTIONS = [
   { code: 'BR', dial: '+55' },
@@ -274,6 +275,83 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
   const [submitting, setSubmitting] = useState(false);
 
   const companyInputRef = useRef(null);
+  const submittingRef = useRef(false);
+  const leadIdRef = useRef(createLeadSessionId());
+  const step2SyncTimerRef = useRef(null);
+  const latestFormStateRef = useRef({ formData, ddi, step });
+  latestFormStateRef.current = { formData, ddi, step };
+
+  const syncLead = (etapa, stateOverride) => {
+    const current = stateOverride || latestFormStateRef.current;
+    return sendLeadToGeracaoIA({
+      nome: current.formData.nome,
+      ddi: current.ddi.dial,
+      whatsapp: current.formData.whatsapp,
+      email: current.formData.email,
+      empresa: current.formData.empresa,
+      segmento: current.formData.segmento,
+      cargo: current.formData.cargo,
+      faturamentoAnual: current.formData.faturamentoAnual,
+      etapa,
+      externalId: leadIdRef.current,
+    }).then((result) => {
+      if (result?.externalId) {
+        leadIdRef.current = result.externalId;
+      }
+      return result;
+    });
+  };
+
+  // Sincroniza parcialmente os campos preenchidos na Etapa 2 na mesma linha (debounce 1s)
+  useEffect(() => {
+    if (step !== 2) return undefined;
+    const hasStep2Data = Boolean(
+      formData.empresa.trim() ||
+        formData.segmento ||
+        formData.cargo ||
+        formData.faturamentoAnual
+    );
+    if (!hasStep2Data) return undefined;
+
+    step2SyncTimerRef.current = setTimeout(() => {
+      syncLead(2).catch((err) => {
+        console.error('Erro ao sincronizar Etapa 2 para Geracao IA:', err);
+      });
+    }, 1000);
+
+    return () => {
+      if (step2SyncTimerRef.current) {
+        clearTimeout(step2SyncTimerRef.current);
+        step2SyncTimerRef.current = null;
+      }
+    };
+  }, [step, formData.empresa, formData.segmento, formData.cargo, formData.faturamentoAnual]);
+
+  // Se o lead preencher campos na Etapa 2 e sair/fechar a aba antes de clicar em Concluir, completa a mesma linha
+  useEffect(() => {
+    if (step !== 2) return undefined;
+    const flushStep2 = () => {
+      const { formData: latest } = latestFormStateRef.current;
+      const hasStep2Data = Boolean(
+        latest.empresa.trim() || latest.segmento || latest.cargo || latest.faturamentoAnual
+      );
+      if (!hasStep2Data) return;
+      if (step2SyncTimerRef.current) {
+        clearTimeout(step2SyncTimerRef.current);
+        step2SyncTimerRef.current = null;
+      }
+      syncLead(2).catch(() => {});
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') flushStep2();
+    };
+    window.addEventListener('pagehide', flushStep2);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushStep2);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [step]);
 
   const handleChange = (field, value) => {
     const nextValue = field === 'whatsapp' ? formatPhone(value, ddi.dial) : value;
@@ -336,6 +414,10 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
       return;
     }
     setErrors({});
+    // Captura imediata da Etapa 1 em segundo plano (cria ou atualiza a mesma linha na planilha)
+    syncLead(1).catch((err) => {
+      console.error('Erro ao enviar Etapa 1 para Geracao IA:', err);
+    });
     setStep(2);
     setTimeout(() => {
       if (companyInputRef.current) {
@@ -346,27 +428,34 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
 
   const handleComplete = async (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     const validationErrors = validateStep2();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
+    if (step2SyncTimerRef.current) {
+      clearTimeout(step2SyncTimerRef.current);
+      step2SyncTimerRef.current = null;
+    }
     setErrors({});
+    submittingRef.current = true;
     setSubmitting(true);
+    let leadResult = null;
     try {
-      await sendLeadToGeracaoIA({
-        nome: formData.nome,
-        ddi: ddi.dial,
-        whatsapp: formData.whatsapp,
-        email: formData.email,
-        empresa: formData.empresa,
-        segmento: formData.segmento,
-        cargo: formData.cargo,
-        faturamentoAnual: formData.faturamentoAnual,
-      });
+      leadResult = await syncLead(2);
     } catch (err) {
       console.error('Erro ao enviar lead para Geracao IA:', err);
     } finally {
+      // Dispara o evento Lead na Meta somente ao finalizar todo o cadastro (Etapa 3)
+      trackMetaLead({
+        externalId: leadResult?.externalId || leadIdRef.current,
+        email: formData.email,
+        ddi: ddi.dial,
+        whatsapp: formData.whatsapp,
+        segmento: formData.segmento,
+      });
+      submittingRef.current = false;
       setSubmitting(false);
       setStep(3);
     }
