@@ -40,6 +40,19 @@ var GIA_HEADERS = [
 ];
 
 /**
+ * Evita que o Google Sheets interprete "+55...", "@empresa", "=..." ou "-..."
+ * como fórmula (o que causava #ERROR! na coluna WhatsApp).
+ */
+function GIA_safeText(value) {
+  var str = String(value || "").trim();
+  if (!str) return "";
+  if (/^[+=@-]/.test(str)) {
+    return "'" + str;
+  }
+  return str;
+}
+
+/**
  * Retorna exclusivamente a aba "Geracao IA".
  * Nunca usa getActiveSheet() e nunca escreve na "Página1".
  */
@@ -101,22 +114,22 @@ function GIA_handlePost(data) {
 
     var row = [
       dataHora,
-      String(data.nome || "").trim(),
-      String(data.whatsapp || "").trim(),
-      String(data.email || "").trim().toLowerCase(),
-      String(data.empresa || "").trim(),
-      String(data.segmento || "").trim(),
-      String(data.cargo || "").trim(),
-      String(data.faturamento_anual || "").trim(),
-      String(data.utm_source || "").trim(),
-      String(data.utm_medium || "").trim(),
-      String(data.utm_campaign || "").trim(),
-      String(data.utm_content || "").trim(),
-      String(data.utm_term || "").trim(),
-      String(data.fbc || data.fbclid || "").trim(),
-      String(data.fbp || "").trim(),
-      String(data.external_id || "").trim(),
-      String(data.pagina_origem || "").trim()
+      GIA_safeText(data.nome),
+      GIA_safeText(data.whatsapp),
+      GIA_safeText(String(data.email || "").toLowerCase()),
+      GIA_safeText(data.empresa),
+      GIA_safeText(data.segmento),
+      GIA_safeText(data.cargo),
+      GIA_safeText(data.faturamento_anual),
+      GIA_safeText(data.utm_source),
+      GIA_safeText(data.utm_medium),
+      GIA_safeText(data.utm_campaign),
+      GIA_safeText(data.utm_content),
+      GIA_safeText(data.utm_term),
+      GIA_safeText(data.fbc || data.fbclid),
+      GIA_safeText(data.fbp),
+      GIA_safeText(data.external_id),
+      GIA_safeText(data.pagina_origem)
     ];
 
     sheet.appendRow(row);
@@ -125,7 +138,7 @@ function GIA_handlePost(data) {
       .createTextOutput(JSON.stringify({
         result: "success",
         sheet: sheet.getName(),
-        external_id: row[15]
+        external_id: String(data.external_id || "").trim()
       }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -139,4 +152,30 @@ function GIA_handlePost(data) {
   } finally {
     try { lock.releaseLock(); } catch (eLock) {}
   }
+}
+
+/**
+ * Teste manual isolado: execute no editor para validar o roteamento do doPost
+ * gravando somente na aba "Geracao IA" sem tocar na "Página1".
+ */
+function GIA_testarEnvio() {
+  var fakeEvent = {
+    postData: {
+      contents: JSON.stringify({
+        origem: "geracao_ia",
+        nome: "Lead Teste Isolado",
+        whatsapp: "+55 (11) 99999-9999",
+        email: "teste@geracaoia.com.br",
+        empresa: "Empresa Teste",
+        segmento: "Tecnologia / SaaS",
+        cargo: "Sócio / Fundador / CEO",
+        faturamento_anual: "R$ 600 mil a R$ 1,8 milhão/ano",
+        utm_source: "teste_manual",
+        external_id: "gia_teste_" + Date.now(),
+        pagina_origem: "teste_apps_script"
+      })
+    }
+  };
+  var res = doPost(fakeEvent);
+  Logger.log(res.getContent());
 }
