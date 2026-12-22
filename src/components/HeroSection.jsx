@@ -59,36 +59,42 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
         <div className="absolute right-[24%] bottom-0 h-[260px] w-[420px] rounded-full bg-[#FBF3C8]/75 blur-[95px]" />
       </div>
 
-      {/* Dobra 1: Hero + Multi-Step Application Form (55% Left / 45% Right on Desktop) */}
-      <div className="relative z-10 mx-auto max-w-[1220px] px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pt-14 lg:pb-20">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-11 xl:gap-14">
+      {/* Dobra 1: Top Centered Hook + 2-Column Split (55% Left / 45% Right) */}
+      <div className="relative z-10 mx-auto max-w-[1220px] px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8 lg:pt-11 lg:pb-20">
+        {/* Parte 1: Badge + Hook Principal Centralizados no Topo */}
+        <div className="mx-auto max-w-[1140px] text-center">
+          <div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-[#161616]/10 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_4px_16px_-4px_rgba(22,22,22,0.08)] backdrop-blur-sm">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#161616] text-[#F4D647]">
+              <Sparkles className="h-3 w-3" />
+            </span>
+            <span className="font-mono text-[10.5px] font-semibold tracking-[0.075em] text-[#161616] uppercase sm:text-[11px]">
+              IMPLEMENTAÇÃO PERSONALIZADA DE IA PARA EMPRESAS
+            </span>
+          </div>
+
+          <h1 className="font-display text-balance text-[2rem] font-extrabold leading-[1.08] tracking-[-0.04em] text-[#161616] sm:text-[2.5rem] lg:text-[2.8rem] xl:text-[3.05rem]">
+            Pare de trabalhar só para pagar folha salarial.
+          </h1>
+        </div>
+
+        {/* Parte 2: Segunda parte da promessa + Formulário de 3 Etapas */}
+        <div className="mt-7 grid grid-cols-1 items-start gap-8 sm:mt-9 lg:mt-10 lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-11 xl:gap-14">
           {/* Coluna Esquerda (55%) */}
           <div className="flex flex-col">
-            {/* Pré-headline (badge) */}
-            <div className="mb-5 inline-flex w-fit items-center gap-2.5 rounded-full border border-[#161616]/10 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_4px_16px_-4px_rgba(22,22,22,0.08)] backdrop-blur-sm">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#161616] text-[#F4D647]">
-                <Sparkles className="h-3 w-3" />
-              </span>
-              <span className="font-mono text-[11px] font-semibold tracking-[0.075em] text-[#161616] uppercase">
-                IMPLEMENTAÇÃO PERSONALIZADA DE IA PARA EMPRESAS
-              </span>
-            </div>
-
-            {/* Headline (H1) */}
-            <h1 className="font-display text-[1.9rem] font-extrabold leading-[1.08] tracking-[-0.036em] text-[#161616] sm:text-[2.35rem] lg:text-[2.52rem] xl:text-[2.78rem]">
-              Pare de trabalhar só para pagar folha salarial. Implementamos uma equipe de agentes
-              de IA sob medida para o seu negócio pelo custo de menos de um estagiário.
-            </h1>
+            <p className="font-display text-[1.45rem] font-extrabold leading-[1.15] tracking-[-0.03em] text-[#161616] sm:text-[1.75rem] lg:text-[1.98rem] xl:text-[2.15rem]">
+              Implementamos uma equipe de agentes de IA sob medida para o seu negócio pelo custo
+              de menos de um estagiário.
+            </p>
 
             {/* Subheadline */}
-            <p className="mt-5 max-w-[585px] text-[15.5px] leading-[1.65] text-[#57564F] sm:text-[17px]">
+            <p className="mt-4 max-w-[585px] text-[15px] leading-[1.65] text-[#57564F] sm:mt-5 sm:text-[16.5px]">
               Chega de ver seu lucro ir embora em salários, encargos e agências que atrasam.
               Mapeamos sua operação e criamos agentes de IA personalizados para executar seu
               marketing, vendas e processos em minutos — 24h por dia.
             </p>
 
             {/* 3 Bullets curtos de apoio */}
-            <ul className="mt-6 space-y-2.5">
+            <ul className="mt-5 space-y-2.5 sm:mt-6">
               {HERO_BULLETS.map((item) => (
                 <li
                   key={item}
@@ -103,7 +109,7 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
             </ul>
 
             {/* Editorial Dark Live Command Strip */}
-            <div className="mt-7 hidden lg:block">
+            <div className="mt-6 hidden lg:block">
               <div className="overflow-hidden rounded-2xl border border-[#292926] bg-[#161616] p-3.5 text-white shadow-[0_20px_44px_-18px_rgba(22,22,22,0.42)]">
                 <div className="mb-2.5 flex items-center justify-between border-b border-white/[0.08] pb-2.5">
                   <div className="flex items-center gap-2">
