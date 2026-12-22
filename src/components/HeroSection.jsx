@@ -29,10 +29,10 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
       </div>
 
       {/* Dobra 1: Top Centered Hook + 2-Column Split (55% Left / 45% Right) */}
-      <div className="relative z-10 mx-auto max-w-[1220px] px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8 lg:pt-12 lg:pb-20">
+      <div className="relative z-10 mx-auto max-w-[1220px] px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20 lg:px-8 lg:pt-16 lg:pb-24">
         {/* Parte 1: Badge + Hook Principal Centralizados no Topo */}
         <div className="mx-auto max-w-[1140px] text-center">
-          <div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-[#161616]/10 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_4px_16px_-4px_rgba(22,22,22,0.08)] backdrop-blur-sm">
+          <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#161616]/10 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_4px_16px_-4px_rgba(22,22,22,0.08)] backdrop-blur-sm">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#161616] text-[#F4D647]">
               <Sparkles className="h-3 w-3" />
             </span>
@@ -47,7 +47,7 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
         </div>
 
         {/* Parte 2: Segunda parte da promessa + Formulário de 3 Etapas */}
-        <div className="mt-7 grid grid-cols-1 items-start gap-8 sm:mt-9 lg:mt-10 lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-11 xl:gap-14">
+        <div className="mt-10 grid grid-cols-1 items-start gap-8 sm:mt-12 lg:mt-16 lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-11 xl:gap-14">
           {/* Coluna Esquerda (55%) */}
           <div className="flex flex-col">
             <p className="font-display text-[1.45rem] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#161616] sm:text-[1.85rem] lg:text-[2.1rem] xl:text-[2.3rem]">
