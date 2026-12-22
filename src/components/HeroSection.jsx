@@ -1,42 +1,11 @@
 import React from 'react';
-import {
-  Check,
-  Sparkles,
-  Zap,
-  Compass,
-  PenTool,
-  TrendingUp,
-} from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 import { MultiStepForm } from './MultiStepForm';
 
 const HERO_BULLETS = [
   'Zero encargos trabalhistas, férias ou turnover',
   'Implementação sob medida para o seu modelo de negócio',
   'Operação 24h por dia em um único lugar',
-];
-
-const LIVE_AGENTS = [
-  {
-    role: 'Estrategista',
-    detail: 'Plano pronto',
-    time: '2 min',
-    icon: Compass,
-    active: false,
-  },
-  {
-    role: 'Copywriter',
-    detail: 'Anúncios prontos',
-    time: '3 min',
-    icon: PenTool,
-    active: false,
-  },
-  {
-    role: 'Performance',
-    detail: 'Otimizando',
-    time: 'Agora',
-    icon: TrendingUp,
-    active: true,
-  },
 ];
 
 export function HeroSection({ formRef, nameInputRef, pulseForm }) {
@@ -60,7 +29,7 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
       </div>
 
       {/* Dobra 1: Top Centered Hook + 2-Column Split (55% Left / 45% Right) */}
-      <div className="relative z-10 mx-auto max-w-[1220px] px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8 lg:pt-11 lg:pb-20">
+      <div className="relative z-10 mx-auto max-w-[1220px] px-4 pt-8 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8 lg:pt-12 lg:pb-20">
         {/* Parte 1: Badge + Hook Principal Centralizados no Topo */}
         <div className="mx-auto max-w-[1140px] text-center">
           <div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-[#161616]/10 bg-white/95 py-1 pr-4 pl-1.5 shadow-[0_4px_16px_-4px_rgba(22,22,22,0.08)] backdrop-blur-sm">
@@ -81,17 +50,17 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
         <div className="mt-7 grid grid-cols-1 items-start gap-8 sm:mt-9 lg:mt-10 lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-11 xl:gap-14">
           {/* Coluna Esquerda (55%) */}
           <div className="flex flex-col">
-            <p className="font-display text-[1.45rem] font-extrabold leading-[1.15] tracking-[-0.03em] text-[#161616] sm:text-[1.8rem] lg:text-[2.05rem] xl:text-[2.25rem]">
+            <p className="font-display text-[1.45rem] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#161616] sm:text-[1.85rem] lg:text-[2.1rem] xl:text-[2.3rem]">
               Implementamos uma equipe de agentes de IA sob medida para o seu negócio pelo custo
               de menos de um estagiário.
             </p>
 
             {/* 3 Bullets curtos de apoio */}
-            <ul className="mt-6 space-y-3 sm:mt-7">
+            <ul className="mt-6 space-y-3.5 sm:mt-7">
               {HERO_BULLETS.map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-3 text-[14.5px] font-medium text-[#161616] sm:text-[15.5px]"
+                  className="flex items-center gap-3 text-[15px] font-medium text-[#161616] sm:text-[16px]"
                 >
                   <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-[#161616] text-[#F4D647] shadow-[0_2px_6px_rgba(22,22,22,0.16)]">
                     <Check className="h-3.5 w-3.5 stroke-[2.8]" />
@@ -100,62 +69,6 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
                 </li>
               ))}
             </ul>
-
-            {/* Editorial Dark Live Command Strip */}
-            <div className="mt-6 hidden lg:block">
-              <div className="overflow-hidden rounded-2xl border border-[#292926] bg-[#161616] p-3.5 text-white shadow-[0_20px_44px_-18px_rgba(22,22,22,0.42)]">
-                <div className="mb-2.5 flex items-center justify-between border-b border-white/[0.08] pb-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                    </span>
-                    <span className="font-mono text-[10px] font-semibold tracking-[0.09em] text-white/70 uppercase">
-                      EQUIPE EM OPERAÇÃO CONTÍNUA
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#F4D647] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#161616]">
-                    <Zap className="h-2.5 w-2.5 fill-current" />
-                    SOB MEDIDA · 24/7
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {LIVE_AGENTS.map((agent) => {
-                    const Icon = agent.icon;
-                    return (
-                      <div
-                        key={agent.role}
-                        className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-2.5 py-2"
-                      >
-                        <div
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                            agent.active
-                              ? 'bg-[#F4D647] text-[#161616]'
-                              : 'bg-white/[0.09] text-[#F4D647]'
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0 flex-1 leading-tight">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="truncate text-[11.5px] font-semibold text-white">
-                              {agent.role}
-                            </span>
-                            <span className="shrink-0 font-mono text-[9.5px] text-emerald-400">
-                              {agent.time}
-                            </span>
-                          </div>
-                          <div className="mt-0.5 truncate text-[10.5px] text-white/55">
-                            {agent.detail}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Coluna Direita (45%) — 3-Step Application Form */}
