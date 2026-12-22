@@ -1,4 +1,7 @@
-const APPS_SCRIPT_URL = import.meta.env.VITE_APPS_SCRIPT_URL || '';
+const DEFAULT_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbzffx6j8NuKDytc3HPjMT_unjSKSN7ILzaWX8OB3fJoq-pSy3AGQz1kmbZwBv6dBizSfQ/exec';
+
+const APPS_SCRIPT_URL = import.meta.env.VITE_APPS_SCRIPT_URL || DEFAULT_APPS_SCRIPT_URL;
 
 function getCookie(name) {
   if (typeof document === 'undefined') return '';
