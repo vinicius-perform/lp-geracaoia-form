@@ -50,13 +50,20 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
         <div className="mt-10 grid grid-cols-1 items-start gap-8 sm:mt-12 lg:mt-16 lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-11 xl:gap-14">
           {/* Coluna Esquerda (55%) */}
           <div className="flex flex-col">
-            <p className="font-display text-[1.45rem] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#161616] sm:text-[1.85rem] lg:text-[2.1rem] xl:text-[2.3rem]">
+            <p className="font-display text-[1.45rem] font-extrabold leading-[1.16] tracking-[-0.03em] text-[#161616] sm:text-[1.8rem] lg:text-[2.05rem] xl:text-[2.2rem]">
               Implementamos uma equipe de agentes de IA sob medida para o seu negócio pelo custo
               de menos de um estagiário.
             </p>
 
+            {/* Subheadline */}
+            <p className="mt-4 max-w-[585px] text-[15.5px] leading-[1.65] text-[#57564F] sm:mt-5 sm:text-[16.5px]">
+              Chega de ver seu lucro ir embora em salários, encargos e agências que atrasam.
+              Mapeamos sua operação e criamos agentes de IA personalizados para executar seu
+              marketing, vendas e processos em minutos — 24h por dia.
+            </p>
+
             {/* 3 Bullets curtos de apoio */}
-            <ul className="mt-6 space-y-3.5 sm:mt-7">
+            <ul className="mt-6 space-y-3 sm:mt-7">
               {HERO_BULLETS.map((item) => (
                 <li
                   key={item}
