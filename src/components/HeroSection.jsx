@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ArrowRight,
   Check,
   Sparkles,
   Zap,
@@ -8,7 +7,6 @@ import {
   PenTool,
   TrendingUp,
 } from 'lucide-react';
-import { BrandMark } from './BrandMark';
 import { MultiStepForm } from './MultiStepForm';
 
 const HERO_BULLETS = [
@@ -41,7 +39,7 @@ const LIVE_AGENTS = [
   },
 ];
 
-export function HeroSection({ formRef, nameInputRef, pulseForm, onScrollToForm }) {
+export function HeroSection({ formRef, nameInputRef, pulseForm }) {
   return (
     <header id="topo" className="relative overflow-x-clip">
       {/* Architectural Background Grid + Sculptural Illuminated Tiles + Warm Brand Glow */}
@@ -49,11 +47,11 @@ export function HeroSection({ formRef, nameInputRef, pulseForm, onScrollToForm }
         <div className="absolute inset-0 bg-arch-grid mask-radial-fade opacity-90" />
 
         {/* Subtle illuminated architectural tiles echoing modern SaaS grid craft */}
-        <div className="absolute top-[112px] left-[8%] hidden h-14 w-14 rounded-sm bg-white/55 lg:block" />
-        <div className="absolute top-[224px] left-[4%] hidden h-14 w-14 rounded-sm bg-[#FBF3C8]/65 lg:block" />
-        <div className="absolute top-[168px] left-[44%] hidden h-14 w-14 rounded-sm bg-white/60 lg:block" />
-        <div className="absolute top-[448px] left-[36%] hidden h-14 w-14 rounded-sm bg-[#FBF3C8]/55 lg:block" />
-        <div className="absolute top-[112px] right-[7%] hidden h-14 w-14 rounded-sm bg-[#F4D647]/20 lg:block" />
+        <div className="absolute top-[72px] left-[8%] hidden h-14 w-14 rounded-sm bg-white/55 lg:block" />
+        <div className="absolute top-[184px] left-[4%] hidden h-14 w-14 rounded-sm bg-[#FBF3C8]/65 lg:block" />
+        <div className="absolute top-[128px] left-[44%] hidden h-14 w-14 rounded-sm bg-white/60 lg:block" />
+        <div className="absolute top-[408px] left-[36%] hidden h-14 w-14 rounded-sm bg-[#FBF3C8]/55 lg:block" />
+        <div className="absolute top-[72px] right-[7%] hidden h-14 w-14 rounded-sm bg-[#F4D647]/20 lg:block" />
 
         {/* Layered warm ambient aura */}
         <div className="absolute -top-28 right-[-4%] h-[580px] w-[580px] rounded-full bg-[#F4D647]/30 blur-[120px]" />
@@ -61,36 +59,8 @@ export function HeroSection({ formRef, nameInputRef, pulseForm, onScrollToForm }
         <div className="absolute right-[24%] bottom-0 h-[260px] w-[420px] rounded-full bg-[#FBF3C8]/75 blur-[95px]" />
       </div>
 
-      {/* Minimalist Direct-Traffic Header */}
-      <div className="relative z-20 border-b border-[#161616]/[0.07] bg-[#F1F1EE]/82 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1220px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <a href="#topo" aria-label="Geração de IA — Início">
-            <BrandMark />
-          </a>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#161616]/[0.08] bg-white/95 px-3.5 py-1.5 text-xs font-medium text-[#57564F] shadow-[0_2px_8px_rgba(22,22,22,0.03)]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
-              </span>
-              <span>Implementação sob medida para empresas</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={onScrollToForm}
-              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#161616] px-4 py-2 text-xs font-semibold tracking-tight text-white shadow-[0_4px_12px_rgba(22,22,22,0.18)] transition-all hover:bg-[#292926] active:scale-[0.98]"
-            >
-              <span>Aplicar agora</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#F4D647] transition-transform duration-200 group-hover:translate-x-0.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* Dobra 1: Hero + Multi-Step Application Form (55% Left / 45% Right on Desktop) */}
-      <div className="relative z-10 mx-auto max-w-[1220px] px-4 pt-7 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8 lg:pt-11 lg:pb-20">
+      <div className="relative z-10 mx-auto max-w-[1220px] px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pt-14 lg:pb-20">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-11 xl:gap-14">
           {/* Coluna Esquerda (55%) */}
           <div className="flex flex-col">

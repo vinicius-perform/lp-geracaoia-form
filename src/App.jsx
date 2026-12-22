@@ -39,7 +39,6 @@ export default function App() {
         formRef={formRef}
         nameInputRef={nameInputRef}
         pulseForm={pulseForm}
-        onScrollToForm={handleScrollToForm}
       />
       <main>
         <ContrastSection onScrollToForm={handleScrollToForm} />
