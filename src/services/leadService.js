@@ -1,5 +1,5 @@
 const DEFAULT_APPS_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbzffx6j8NuKDytc3HPjMT_unjSKSN7ILzaWX8OB3fJoq-pSy3AGQz1kmbZwBv6dBizSfQ/exec';
+  'https://script.google.com/macros/s/AKfycbzdEHXSdlKkU7-TJoUvQDYt6TwwKXawFwtsx_M9qq_wY_8vK9eOu4jLJr9jUg_0forZ8g/exec';
 
 const APPS_SCRIPT_URL = import.meta.env.VITE_APPS_SCRIPT_URL || DEFAULT_APPS_SCRIPT_URL;
 const TRACKING_STORAGE_KEY = 'gia_tracking_params';
