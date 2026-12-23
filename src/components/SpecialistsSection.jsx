@@ -67,7 +67,7 @@ export function SpecialistsSection() {
   return (
     <section
       id="especialistas"
-      className="relative border-t border-[#161616]/[0.06] bg-[#EAEAE5]/55 py-16 sm:py-20 lg:py-24"
+      className="cv-auto relative border-t border-[#161616]/[0.06] bg-[#EAEAE5]/55 py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
         {/* Header */}

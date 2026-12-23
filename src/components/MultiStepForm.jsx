@@ -4,6 +4,7 @@ import { sendLeadToGeracaoIA } from '../services/leadService';
 import { trackMetaLead } from '../services/metaPixel';
 
 const INSTAGRAM_URL = 'https://www.instagram.com/geracaoia.ai/';
+const REDIRECT_SECONDS = 5;
 
 function InstagramIcon({ className }) {
   return (
@@ -294,9 +295,28 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [redirectSeconds, setRedirectSeconds] = useState(REDIRECT_SECONDS);
 
   const companyInputRef = useRef(null);
   const submittingRef = useRef(false);
+
+  useEffect(() => {
+    if (step !== 3) return undefined;
+    setRedirectSeconds(REDIRECT_SECONDS);
+
+    const intervalId = window.setInterval(() => {
+      setRedirectSeconds((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    const timeoutId = window.setTimeout(() => {
+      window.location.href = INSTAGRAM_URL;
+    }, REDIRECT_SECONDS * 1000);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [step]);
 
   const handleChange = (field, value) => {
     const nextValue = field === 'whatsapp' ? formatPhone(value, ddi.dial) : value;
@@ -683,21 +703,41 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
                   <span>Time acionado · Retorno em instantes</span>
                 </div>
 
-                <div className="mt-7 border-t border-[#ECEBE4] pt-6">
-                  <p className="text-[13.5px] font-medium text-[#57564F]">
-                    Enquanto aguarda, siga a gente no Instagram:
-                  </p>
+                <div className="mx-auto mt-7 max-w-[340px] border-t border-[#ECEBE4] pt-6">
+                  <div className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[#57564F]">
+                    <InstagramIcon className="h-4 w-4 shrink-0 text-[#161616]" />
+                    <span>
+                      {redirectSeconds > 0 ? (
+                        <>
+                          Redirecionando para o Instagram em{' '}
+                          <strong className="font-mono font-bold tabular-nums text-[#161616]">
+                            {redirectSeconds}s
+                          </strong>
+                        </>
+                      ) : (
+                        <strong className="font-semibold text-[#161616]">
+                          Redirecionando para o Instagram...
+                        </strong>
+                      )}
+                    </span>
+                  </div>
 
-                  <a
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group mt-3 inline-flex w-full max-w-[300px] items-center justify-center gap-2.5 rounded-xl bg-[#161616] px-5 py-3.5 text-[14px] font-bold tracking-tight text-white shadow-[0_12px_28px_-8px_rgba(22,22,22,0.4)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#232320] active:translate-y-0"
-                  >
-                    <InstagramIcon className="h-4.5 w-4.5 shrink-0 text-[#F4D647]" />
-                    <span>Seguir @geracaoia.ai</span>
-                    <ArrowRight className="h-4 w-4 text-[#F4D647] transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </a>
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#ECEBE4]">
+                    <div
+                      className="animate-redirect-bar h-full origin-left rounded-full bg-[#161616]"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <p className="mt-3 text-[12px] text-[#6E6D65]">
+                    Não redirecionou?{' '}
+                    <a
+                      href={INSTAGRAM_URL}
+                      className="font-semibold text-[#161616] underline decoration-[#F4D647] decoration-2 underline-offset-2 transition-colors hover:text-[#57564F]"
+                    >
+                      Abrir @geracaoia.ai agora
+                    </a>
+                  </p>
                 </div>
               </div>
             )}

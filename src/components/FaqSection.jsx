@@ -40,7 +40,7 @@ export function FaqSection({ onScrollToForm }) {
   return (
     <section
       id="duvidas"
-      className="relative border-t border-[#161616]/[0.06] bg-[#EAEAE5]/55 pt-16 pb-10 sm:pt-20 lg:pt-24"
+      className="cv-auto relative border-t border-[#161616]/[0.06] bg-[#EAEAE5]/55 pt-16 pb-10 sm:pt-20 lg:pt-24"
     >
       <div className="mx-auto max-w-[900px] px-4 sm:px-6 lg:px-8">
         {/* Header */}
@@ -114,7 +114,11 @@ export function FaqSection({ onScrollToForm }) {
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -top-24 left-1/2 h-56 w-[440px] -translate-x-1/2 rounded-full bg-[#F4D647]/20 blur-[80px]"
+            className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[560px] -translate-x-1/2 rounded-full"
+            style={{
+              background:
+                'radial-gradient(ellipse, rgba(244,214,71,0.24) 0%, rgba(244,214,71,0.08) 45%, transparent 72%)',
+            }}
             aria-hidden="true"
           />
 

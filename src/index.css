@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
+@source "../index.html";
+@source not "./form";
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -129,6 +131,26 @@
 
 .animate-step-in {
   animation: stepFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes redirectBar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-redirect-bar {
+  animation: redirectBar 5s linear forwards;
+  will-change: transform;
+}
+
+/* Defer layout/paint work for below-the-fold sections until scrolled near viewport */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 /* Custom select chevron removal for uniform styling */

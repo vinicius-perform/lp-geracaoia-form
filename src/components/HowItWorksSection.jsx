@@ -146,7 +146,7 @@ export function HowItWorksSection() {
   return (
     <section
       id="como-funciona"
-      className="relative border-t border-[#161616]/[0.06] py-16 sm:py-20 lg:py-24"
+      className="cv-auto relative border-t border-[#161616]/[0.06] py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
         {/* Header */}

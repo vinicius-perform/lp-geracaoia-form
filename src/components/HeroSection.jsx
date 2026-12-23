@@ -22,10 +22,28 @@ export function HeroSection({ formRef, nameInputRef, pulseForm }) {
         <div className="absolute top-[408px] left-[36%] hidden h-14 w-14 rounded-sm bg-[#FBF3C8]/55 lg:block" />
         <div className="absolute top-[72px] right-[7%] hidden h-14 w-14 rounded-sm bg-[#F4D647]/20 lg:block" />
 
-        {/* Layered warm ambient aura */}
-        <div className="absolute -top-28 right-[-4%] h-[580px] w-[580px] rounded-full bg-[#F4D647]/30 blur-[120px]" />
-        <div className="absolute top-36 left-[-8%] h-[420px] w-[420px] rounded-full bg-white/80 blur-[100px]" />
-        <div className="absolute right-[24%] bottom-0 h-[260px] w-[420px] rounded-full bg-[#FBF3C8]/75 blur-[95px]" />
+        {/* Layered warm ambient aura (pure radial gradients — zero expensive GPU blur passes) */}
+        <div
+          className="absolute -top-44 right-[-12%] h-[760px] w-[760px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(244,214,71,0.32) 0%, rgba(244,214,71,0.12) 42%, transparent 72%)',
+          }}
+        />
+        <div
+          className="absolute top-20 left-[-14%] h-[580px] w-[580px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.35) 45%, transparent 72%)',
+          }}
+        />
+        <div
+          className="absolute right-[18%] -bottom-16 h-[420px] w-[580px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse, rgba(251,243,200,0.78) 0%, rgba(251,243,200,0.28) 48%, transparent 74%)',
+          }}
+        />
       </div>
 
       {/* Dobra 1: Top Centered Hook + 2-Column Split (55% Left / 45% Right) */}

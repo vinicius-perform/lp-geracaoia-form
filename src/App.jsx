@@ -1,10 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { HeroSection } from './components/HeroSection';
-import { ContrastSection } from './components/ContrastSection';
-import { SpecialistsSection } from './components/SpecialistsSection';
-import { HowItWorksSection } from './components/HowItWorksSection';
-import { FaqSection } from './components/FaqSection';
 import { captureTrackingParams } from './services/leadService';
+
+const loadContrast = () =>
+  import('./components/ContrastSection').then((m) => ({ default: m.ContrastSection }));
+const loadSpecialists = () =>
+  import('./components/SpecialistsSection').then((m) => ({ default: m.SpecialistsSection }));
+const loadHowItWorks = () =>
+  import('./components/HowItWorksSection').then((m) => ({ default: m.HowItWorksSection }));
+const loadFaq = () =>
+  import('./components/FaqSection').then((m) => ({ default: m.FaqSection }));
+
+const ContrastSection = lazy(loadContrast);
+const SpecialistsSection = lazy(loadSpecialists);
+const HowItWorksSection = lazy(loadHowItWorks);
+const FaqSection = lazy(loadFaq);
 
 export default function App() {
   const formRef = useRef(null);
@@ -13,6 +23,20 @@ export default function App() {
 
   useEffect(() => {
     captureTrackingParams();
+
+    // Preload below-the-fold chunks while browser is idle so scrolling stays instantaneous
+    const preload = () => {
+      loadContrast();
+      loadSpecialists();
+      loadHowItWorks();
+      loadFaq();
+    };
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(preload, 300);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const handleScrollToForm = () => {
@@ -46,10 +70,12 @@ export default function App() {
         pulseForm={pulseForm}
       />
       <main>
-        <ContrastSection onScrollToForm={handleScrollToForm} />
-        <SpecialistsSection />
-        <HowItWorksSection />
-        <FaqSection onScrollToForm={handleScrollToForm} />
+        <Suspense fallback={null}>
+          <ContrastSection onScrollToForm={handleScrollToForm} />
+          <SpecialistsSection />
+          <HowItWorksSection />
+          <FaqSection onScrollToForm={handleScrollToForm} />
+        </Suspense>
       </main>
     </div>
   );

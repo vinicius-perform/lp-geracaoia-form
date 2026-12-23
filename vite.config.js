@@ -27,7 +27,15 @@ function formRoutePlugin() {
 
 export default defineConfig({
   plugins: [formRoutePlugin(), react(), tailwindcss()],
+  esbuild: {
+    drop: ['debugger'],
+  },
   build: {
+    target: 'es2020',
+    cssCodeSplit: true,
+    modulePreload: {
+      polyfill: false,
+    },
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
@@ -35,6 +43,16 @@ export default defineConfig({
       },
       output: {
         assetFileNames: 'assets/app-[hash][extname]',
+        manualChunks(id) {
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/scheduler/')
+          ) {
+            return 'vendor-react';
+          }
+          return undefined;
+        },
       },
     },
   },
