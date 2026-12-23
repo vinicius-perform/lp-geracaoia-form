@@ -1,7 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Loader2, Lock } from 'lucide-react';
-import { createLeadSessionId, sendLeadToGeracaoIA } from '../services/leadService';
+import { sendLeadToGeracaoIA } from '../services/leadService';
 import { trackMetaLead } from '../services/metaPixel';
+
+const INSTAGRAM_URL = 'https://www.instagram.com/geracaoia.ai/';
+
+function InstagramIcon({ className }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
 
 const DDI_OPTIONS = [
   { code: 'BR', dial: '+55' },
@@ -276,52 +297,6 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
 
   const companyInputRef = useRef(null);
   const submittingRef = useRef(false);
-  const leadIdRef = useRef(createLeadSessionId());
-  const latestFormStateRef = useRef({ formData, ddi, step });
-  latestFormStateRef.current = { formData, ddi, step };
-
-  const syncLead = (etapa, stateOverride) => {
-    const current = stateOverride || latestFormStateRef.current;
-    return sendLeadToGeracaoIA({
-      nome: current.formData.nome,
-      ddi: current.ddi.dial,
-      whatsapp: current.formData.whatsapp,
-      email: current.formData.email,
-      empresa: current.formData.empresa,
-      segmento: current.formData.segmento,
-      cargo: current.formData.cargo,
-      faturamentoAnual: current.formData.faturamentoAnual,
-      etapa,
-      externalId: leadIdRef.current,
-    }).then((result) => {
-      if (result?.externalId) {
-        leadIdRef.current = result.externalId;
-      }
-      return result;
-    });
-  };
-
-  // Se o lead preencher campos na Etapa 2 e sair/fechar a aba antes de clicar em Concluir, completa a mesma linha
-  useEffect(() => {
-    if (step !== 2) return undefined;
-    const flushStep2 = () => {
-      const { formData: latest } = latestFormStateRef.current;
-      const hasStep2Data = Boolean(
-        latest.empresa.trim() || latest.segmento || latest.cargo || latest.faturamentoAnual
-      );
-      if (!hasStep2Data) return;
-      syncLead(2).catch(() => {});
-    };
-    const handleVisibility = () => {
-      if (document.visibilityState === 'hidden') flushStep2();
-    };
-    window.addEventListener('pagehide', flushStep2);
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => {
-      window.removeEventListener('pagehide', flushStep2);
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
-  }, [step]);
 
   const handleChange = (field, value) => {
     const nextValue = field === 'whatsapp' ? formatPhone(value, ddi.dial) : value;
@@ -384,10 +359,6 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
       return;
     }
     setErrors({});
-    // Captura imediata da Etapa 1 em segundo plano (cria ou atualiza a mesma linha na planilha)
-    syncLead(1).catch((err) => {
-      console.error('Erro ao enviar Etapa 1 para Geracao IA:', err);
-    });
     setStep(2);
     setTimeout(() => {
       if (companyInputRef.current) {
@@ -409,13 +380,22 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
     setSubmitting(true);
     let leadResult = null;
     try {
-      leadResult = await syncLead(2);
+      leadResult = await sendLeadToGeracaoIA({
+        nome: formData.nome,
+        ddi: ddi.dial,
+        whatsapp: formData.whatsapp,
+        email: formData.email,
+        empresa: formData.empresa,
+        segmento: formData.segmento,
+        cargo: formData.cargo,
+        faturamentoAnual: formData.faturamentoAnual,
+      });
     } catch (err) {
       console.error('Erro ao enviar lead para Geracao IA:', err);
     } finally {
       // Dispara o evento Lead na Meta somente ao finalizar todo o cadastro (Etapa 3)
       trackMetaLead({
-        externalId: leadResult?.externalId || leadIdRef.current,
+        externalId: leadResult?.payload?.external_id || '',
         email: formData.email,
         ddi: ddi.dial,
         whatsapp: formData.whatsapp,
@@ -680,7 +660,7 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
               </form>
             )}
 
-            {/* ETAPA 3 — Somente o aviso de contato nos próximos segundos */}
+            {/* ETAPA 3 — Aviso de contato nos próximos segundos + Convite para o Instagram */}
             {step === 3 && (
               <div key="step-3" className="animate-step-in py-8 text-center sm:py-10">
                 <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80">
@@ -701,6 +681,23 @@ export function MultiStepForm({ formRef, nameInputRef, pulseForm }) {
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
                   </span>
                   <span>Time acionado · Retorno em instantes</span>
+                </div>
+
+                <div className="mt-7 border-t border-[#ECEBE4] pt-6">
+                  <p className="text-[13.5px] font-medium text-[#57564F]">
+                    Enquanto aguarda, siga a gente no Instagram:
+                  </p>
+
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group mt-3 inline-flex w-full max-w-[300px] items-center justify-center gap-2.5 rounded-xl bg-[#161616] px-5 py-3.5 text-[14px] font-bold tracking-tight text-white shadow-[0_12px_28px_-8px_rgba(22,22,22,0.4)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#232320] active:translate-y-0"
+                  >
+                    <InstagramIcon className="h-4.5 w-4.5 shrink-0 text-[#F4D647]" />
+                    <span>Seguir @geracaoia.ai</span>
+                    <ArrowRight className="h-4 w-4 text-[#F4D647] transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </a>
                 </div>
               </div>
             )}
